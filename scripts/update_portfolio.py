@@ -31,20 +31,23 @@ def get_usd_cad(fallback: float) -> float:
 
 
 def get_quote_and_sector(ticker: str):
-    price = None
-    sector = None
-    try:
-        t = yf.Ticker(ticker)
-        hist = t.history(period="5d")
-        if not hist.empty:
-            closes = hist["Close"].dropna()
-            if not closes.empty:
-                price = float(closes.iloc[-1])
-        info = t.info or {}
-        sector = info.get("sector") or info.get("quoteType")
-    except Exception:
-        pass
-    return price, sector
+    candidates = [ticker]
+    if "." not in ticker:
+        candidates.extend([f"{ticker}.CN", f"{ticker}.TO"])
+
+    for sym in candidates:
+        try:
+            t = yf.Ticker(sym)
+            hist = t.history(period="5d")
+            if not hist.empty:
+                closes = hist["Close"].dropna()
+                if not closes.empty:
+                    info = t.info or {}
+                    sector = info.get("sector") or info.get("quoteType")
+                    return float(closes.iloc[-1]), sector, sym
+        except Exception:
+            pass
+    return None, None, ticker
 
 
 def is_override_active(rule: dict, now_utc: datetime) -> bool:
@@ -77,7 +80,7 @@ def resolve_override(ticker: str, overrides: dict, now_utc: datetime):
     if is_override_active(rule, now_utc) and rule.get("manual_price_cad") is not None:
         return float(rule["manual_price_cad"]), sector_override
 
-    if overrides.get("use_legacy_manual_prices", True):
+    if overrides.get("use_legacy_manual_prices", False):
         legacy = legacy_prices.get(ticker) if ticker in legacy_prices else legacy_prices.get(base)
         if legacy is not None:
             return float(legacy), sector_override
@@ -122,7 +125,7 @@ def replay_account(holdings_list: list, cash_cad: float, transactions: list, acc
         ticker = str(tx.get("ticker", "")).upper().strip()
         if not ticker:
             continue
-        market = str(tx.get("market", "CA" if ticker.endswith(".TO") else "US")).upper().strip()
+        market = str(tx.get("market", "CA" if ticker.endswith((".TO", ".CN")) else "US")).upper().strip()
         shares = float(tx.get("shares", 0.0))
         fees_cad = float(tx.get("fees_cad", 0.0))
         fx_used = float(tx.get("fx_rate_used") or usd_cad)
@@ -178,9 +181,15 @@ def price_holdings(holdings: list, overrides: dict, usd_cad: float, now_utc: dat
         total_cost_cad += cost_cad
 
         override_price_cad, sector_override = resolve_override(h["ticker"], overrides, now_utc)
-        yf_price, yf_sector = get_quote_and_sector(h["ticker"])
+        yf_price, yf_sector, resolved_sym = get_quote_and_sector(h["ticker"])
+
+        if market == "OVERRIDE" and yf_price is not None:
+            market = "CA" if resolved_sym.endswith((".TO", ".CN")) else "US"
+            h["market"] = market
 
         sector = sector_override or yf_sector or h.get("sector") or ("ETF" if market == "CA" else "Unclassified")
+        if sector == "ECNQUOTE":
+            sector = "Unclassified"
         h["sector"] = sector
 
         if override_price_cad is not None:
@@ -193,11 +202,10 @@ def price_holdings(holdings: list, overrides: dict, usd_cad: float, now_utc: dat
             h["market_value_cad"] = mv_cad
             h["price_source"] = "yfinance"
             if market == "US":
-                mv_usd = round(yf_price * shares, 2)
-                h["market_value_usd"] = mv_usd
+                h["market_value_usd"] = round(yf_price * shares, 2)
         else:
             mv_cad = float(h.get("market_value_cad", cost_cad))
-            h["price_source"] = h.get("price_source") or "cached"
+            h["price_source"] = "cached_fallback"
 
         if market == "US":
             cost_usd = h.get("cost_usd")
