@@ -1,60 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TFSA Portfolio Tracker</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio Tracker</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #334155;
-      --green: #22c55e;
-      --red: #ef4444;
-      --blue: #38bdf8;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); }
-    .container { max-width: 1100px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-    h1 { margin: 0; font-size: 1.5rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .btn {
-      background: var(--blue); color: #0f172a; border: none; padding: 8px 14px;
-      border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .value { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
-    .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-    td.num, th.num { text-align: right; }
-    tr:last-child td { border-bottom: none; }
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: #334155; color: #e2e8f0; }
-    .status { margin-bottom: 16px; padding: 10px 14px; border-radius: 8px; background: #1e293b; border: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
-    input[type="file"] { display: none; }
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --border:#334155; --green:#22c55e; --red:#ef4444; --blue:#38bdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .container { max-width:1160px; margin:0 auto; padding:20px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+    h1 { margin:0; font-size:1.5rem; }
+    .sub { color:var(--muted); font-size:0.88rem; margin-top:4px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:0.9rem; }
+    .btn:hover { border-color:var(--blue); }
+    .btn-primary { background:var(--blue); color:#0f172a; border-color:var(--blue); }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .tab { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:8px 14px; border-radius:999px; cursor:pointer; font-weight:600; font-size:0.88rem; }
+    .tab.active { background:var(--blue); color:#0f172a; border-color:var(--blue); }
+    .status { margin-bottom:16px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--border); color:var(--muted); font-size:0.9rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .label { color:var(--muted); font-size:0.8rem; margin-bottom:6px; }
+    .value { font-size:1.25rem; font-weight:700; }
+    .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-bottom:18px; }
+    .chart-body { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+    .legend { flex:1; min-width:160px; display:grid; gap:6px; font-size:0.86rem; }
+    .legend-row { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+    .swatch { width:10px; height:10px; border-radius:2px; display:inline-block; margin-right:6px; }
+    .table-wrap { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    th { color:var(--muted); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; }
+    .num { text-align:right; font-variant-numeric:tabular-nums; }
+    .sub-val { display:block; color:var(--muted); font-size:0.78rem; margin-top:2px; }
+    .pos { color:var(--green); }
+    .neg { color:var(--red); }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.75rem; background:#0f172a; border:1px solid var(--border); color:var(--muted); }
+    input[type="file"] { display:none; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>TFSA Portfolio Tracker</h1>
+        <h1>Portfolio Tracker</h1>
         <div class="sub" id="updated">Waiting for latest.json...</div>
       </div>
-      <label class="btn">
-        Load latest.json
-        <input type="file" id="fileInput" accept=".json" />
-      </label>
-<button id="open-log-activity" class="btn" type="button">Log Activity</button>
+      <div class="actions">
+        <button class="btn" id="refreshBtn" type="button">Refresh Report</button>
+        <label class="btn">
+          Load latest.json
+          <input type="file" id="fileInput" accept=".json" />
+        </label>
+        <button id="open-log-activity" class="btn btn-primary" type="button">Log Activity</button>
+      </div>
     </header>
+
+    <div class="tabs" id="accountTabs">
+      <button class="tab active" data-scope="ALL" type="button">All Accounts</button>
+      <button class="tab" data-scope="TFSA" type="button">TFSA</button>
+      <button class="tab" data-scope="RRSP" type="button">RRSP</button>
+      <button class="tab" data-scope="FHSA" type="button">FHSA</button>
+    </div>
 
     <div class="status" id="status">Loading <code>./latest.json</code> automatically...</div>
 
@@ -67,73 +76,210 @@
       <div class="card"><div class="label">USD / CAD Rate</div><div class="value" id="fx">0.0000</div></div>
     </div>
 
+    <div class="charts">
+      <div class="card">
+        <div class="label">Market Allocation (CAD)</div>
+        <div class="chart-body">
+          <svg id="marketPie" width="150" height="150" viewBox="0 0 150 150"></svg>
+          <div class="legend" id="marketLegend"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label">Sector Allocation (CAD)</div>
+        <div class="chart-body">
+          <svg id="sectorPie" width="150" height="150" viewBox="0 0 150 150"></svg>
+          <div class="legend" id="sectorLegend"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Ticker</th>
+            <th>Account</th>
             <th>Market</th>
+            <th>Sector</th>
             <th class="num">Shares</th>
-            <th class="num">Cost (CAD)</th>
-            <th class="num">Market Value (CAD)</th>
-            <th class="num">Gain / Loss</th>
-            <th>Price Source</th>
+            <th class="num">Cost</th>
+            <th class="num">Market Value</th>
+            <th class="num">Unrealized G/L</th>
+            <th>Source</th>
           </tr>
         </thead>
-        <tbody id="holdingsBody"></tbody>
+        <tbody id="holdingsBody">
+          <tr><td colspan="9" class="sub">No holdings loaded yet.</td></tr>
+        </tbody>
       </table>
     </div>
   </div>
 
   <script>
-    const fmt = (n) => Number(n || 0).toLocaleString("en-CA", { style: "currency", currency: "CAD" });
+    const OWNER = "ksncreationssarnia", REPO = "Stock-Tracking", WORKFLOW = "update-prices.yml";
+    const PAT_KEY = "stock_tracking_pat";
+    const PALETTE = ["#38bdf8","#22c55e","#f59e0b","#a855f7","#ec4899","#14b8a6","#f97316","#64748b"];
+    let latestData = null;
+    let activeScope = "ALL";
 
-    function render(data) {
-      document.getElementById("status").style.display = "none";
-      const d = data.as_of_utc ? new Date(data.as_of_utc).toLocaleString() : "Unknown";
-      document.getElementById("updated").textContent = `Last updated: ${d} • ${data.holdings.length} holdings`;
+    const fmtCAD = (n) => new Intl.NumberFormat("en-CA", { style:"currency", currency:"CAD" }).format(Number(n || 0));
+    const fmtUSD = (n) => new Intl.NumberFormat("en-US", { style:"currency", currency:"USD" }).format(Number(n || 0));
 
-      document.getElementById("balance").textContent = fmt(data.portfolio_balance_cad);
-      document.getElementById("investments").textContent = fmt(data.investments_cad);
-      document.getElementById("cash").textContent = fmt(data.cash_cad);
-      document.getElementById("cost").textContent = fmt(data.total_cost_cad);
-      document.getElementById("fx").textContent = Number(data.usd_cad || 0).toFixed(4);
+    function drawPie(svgEl, legendEl, entries) {
+      const total = entries.reduce((s, [, v]) => s + Math.max(0, Number(v || 0)), 0);
+      svgEl.innerHTML = "";
+      legendEl.innerHTML = "";
+      if (!total) {
+        svgEl.innerHTML = '<circle cx="75" cy="75" r="60" fill="#334155" />';
+        legendEl.innerHTML = '<div class="sub">No allocation data</div>';
+        return;
+      }
+      let angle = -Math.PI / 2;
+      const cx = 75, cy = 75, r = 62;
+      entries.forEach(([label, val], i) => {
+        const v = Math.max(0, Number(val || 0));
+        if (!v) return;
+        const pct = (v / total) * 100;
+        const slice = (v / total) * Math.PI * 2;
+        const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
+        angle += slice;
+        const x2 = cx + r * Math.cos(angle), y2 = cy + r * Math.sin(angle);
+        const largeArc = slice > Math.PI ? 1 : 0;
+        const color = PALETTE[i % PALETTE.length];
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`);
+        path.setAttribute("fill", color);
+        svgEl.appendChild(path);
 
-      const glEl = document.getElementById("gl");
-      const gl = Number(data.unrealized_gl_cad || 0);
-      glEl.textContent = (gl >= 0 ? "+" : "") + fmt(gl);
-      glEl.className = "value " + (gl > 0 ? "pos" : gl < 0 ? "neg" : "");
-
-      const tbody = document.getElementById("holdingsBody");
-      tbody.innerHTML = "";
-      data.holdings.forEach((h) => {
-        const tr = document.createElement("tr");
-        const hgl = Number(h.unrealized_gl_cad || 0);
-        const cls = hgl > 0 ? "pos" : hgl < 0 ? "neg" : "";
-        tr.innerHTML = `
-          <td><strong>${h.ticker}</strong></td>
-          <td><span class="badge">${h.market}</span></td>
-          <td class="num">${h.shares}</td>
-          <td class="num">${fmt(h.cost_cad)}</td>
-          <td class="num">${fmt(h.market_value_cad)}</td>
-          <td class="num ${cls}">${hgl >= 0 ? "+" : ""}${fmt(hgl)}</td>
-          <td><span class="badge">${h.price_source}</span></td>
-        `;
-        tbody.appendChild(tr);
+        const row = document.createElement("div");
+        row.className = "legend-row";
+        row.innerHTML = `<span><span class="swatch" style="background:${color}"></span>${label}</span><span>${pct.toFixed(1)}%</span>`;
+        legendEl.appendChild(row);
       });
     }
 
-    fetch("./latest.json")
-      .then((res) => {
-        if (!res.ok) throw new Error("Not found");
-        return res.json();
-      })
-      .then(render)
-      .catch(() => {
-        document.getElementById("status").innerHTML =
-          "Could not auto-load <code>./latest.json</code> (normal if opened directly as a file). Click <strong>Load latest.json</strong> above or run a local server.";
+    function getScopeSlice(data, scope) {
+      if (scope !== "ALL" && data.accounts && data.accounts[scope]) {
+        const a = data.accounts[scope];
+        return {
+          balance: a.portfolio_balance_cad,
+          investments: a.investments_cad,
+          cash: a.cash_cad,
+          cost: a.total_cost_cad,
+          gl: a.unrealized_gl_cad,
+          holdings: a.holdings || [],
+          byMarket: a.by_market_cad || {},
+          bySector: a.by_sector_cad || {},
+        };
+      }
+      const holdings = data.holdings || [];
+      const byMarket = {};
+      const bySector = {};
+      holdings.forEach(h => {
+        const m = (h.market === "CA" || h.market === "US") ? h.market : "Other";
+        const s = h.sector || "Unclassified";
+        const mv = Number(h.market_value_cad || 0);
+        byMarket[m] = (byMarket[m] || 0) + mv;
+        bySector[s] = (bySector[s] || 0) + mv;
       });
+      return {
+        balance: data.portfolio_balance_cad,
+        investments: data.investments_cad,
+        cash: data.cash_cad,
+        cost: data.total_cost_cad,
+        gl: data.unrealized_gl_cad,
+        holdings,
+        byMarket: Object.keys(byMarket).length ? byMarket : (data.by_market_cad || {}),
+        bySector: Object.keys(bySector).length ? bySector : (data.by_sector_cad || {}),
+      };
+    }
 
+    function render(data) {
+      latestData = data;
+      const fx = Number(data.usd_cad || 0);
+      const s = getScopeSlice(data, activeScope);
+
+      document.getElementById("updated").textContent = `Updated: ${data.as_of_utc || "unknown"} · View: ${activeScope}`;
+      document.getElementById("balance").textContent = fmtCAD(s.balance);
+      document.getElementById("investments").textContent = fmtCAD(s.investments);
+      document.getElementById("cash").textContent = fmtCAD(s.cash);
+      document.getElementById("cost").textContent = fmtCAD(s.cost);
+      const glEl = document.getElementById("gl");
+      glEl.textContent = fmtCAD(s.gl);
+      glEl.className = `value ${Number(s.gl || 0) >= 0 ? "pos" : "neg"}`;
+      document.getElementById("fx").textContent = fx ? fx.toFixed(4) : "0.0000";
+
+      const marketEntries = Object.entries(s.byMarket)
+        .filter(([k]) => k === "CA" || k === "US" || k === "Other")
+        .sort((a, b) => b[1] - a[1]);
+      const sectorEntries = Object.entries(s.bySector).sort((a, b) => b[1] - a[1]);
+
+      drawPie(document.getElementById("marketPie"), document.getElementById("marketLegend"), marketEntries);
+      drawPie(document.getElementById("sectorPie"), document.getElementById("sectorLegend"), sectorEntries);
+
+      const body = document.getElementById("holdingsBody");
+      const holdings = s.holdings || [];
+      if (!holdings.length) {
+        body.innerHTML = '<tr><td colspan="9" class="sub">No holdings in this view.</td></tr>';
+        return;
+      }
+      body.innerHTML = holdings.map(h => {
+        const isUS = String(h.market || "").toUpperCase() === "US";
+        const costUsd = isUS ? (h.cost_usd ?? (fx ? Number(h.cost_cad || 0) / fx : null)) : null;
+        const mvUsd = isUS ? (h.market_value_usd ?? (fx ? Number(h.market_value_cad || 0) / fx : null)) : null;
+        const glCad = Number(h.unrealized_gl_cad || 0);
+        const glUsd = isUS && costUsd != null && mvUsd != null ? (mvUsd - costUsd) : null;
+        return `
+          <tr>
+            <td><strong>${h.ticker || ""}</strong></td>
+            <td><span class="pill">${h.account || "TFSA"}</span></td>
+            <td>${h.market || ""}</td>
+            <td>${h.sector || "Unclassified"}</td>
+            <td class="num">${Number(h.shares || 0)}</td>
+            <td class="num">${fmtCAD(h.cost_cad)}${costUsd != null ? `<span class="sub-val">${fmtUSD(costUsd)}</span>` : ""}</td>
+            <td class="num">${fmtCAD(h.market_value_cad)}${mvUsd != null ? `<span class="sub-val">${fmtUSD(mvUsd)}</span>` : ""}</td>
+            <td class="num ${glCad >= 0 ? "pos" : "neg"}">${fmtCAD(glCad)}${glUsd != null ? `<span class="sub-val">${fmtUSD(glUsd)}</span>` : ""}</td>
+            <td><span class="pill">${h.price_source || "unknown"}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadLatest(dispatchWorkflow = false) {
+      const statusEl = document.getElementById("status");
+      const pat = localStorage.getItem(PAT_KEY);
+      if (dispatchWorkflow && pat) {
+        statusEl.textContent = "Triggering Update Portfolio Prices workflow...";
+        try {
+          await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${pat}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+            body: JSON.stringify({ ref: "main" })
+          });
+          statusEl.textContent = "Workflow triggered. Reloading latest cached ./latest.json...";
+        } catch (_) {}
+      }
+      try {
+        const res = await fetch(`./latest.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Not found");
+        const data = await res.json();
+        render(data);
+        statusEl.innerHTML = `Loaded <code>./latest.json</code> (schema v${data.schema_version || 1}).`;
+      } catch (_) {
+        statusEl.innerHTML = 'Could not auto-load <code>./latest.json</code>. Click <strong>Load latest.json</strong>.';
+      }
+    }
+
+    document.querySelectorAll("#accountTabs .tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#accountTabs .tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeScope = btn.dataset.scope;
+        if (latestData) render(latestData);
+      });
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => loadLatest(true));
     document.getElementById("fileInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -141,104 +287,107 @@
       reader.onload = (ev) => render(JSON.parse(ev.target.result));
       reader.readAsText(file);
     });
+
+    loadLatest(false);
   </script>
-<div id="tx-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,.78);z-index:999;padding:16px;overflow:auto;">
-  <div style="max-width:520px;margin:24px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h2 style="margin:0;font-size:1.15rem;">Log Activity</h2>
-      <button id="tx-close" type="button" style="background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>
-    </div>
-    <form id="tx-form" style="display:grid;gap:10px;">
-      <label style="font-size:0.85rem;color:var(--muted);">
-        GitHub Fine-Grained PAT (stored in browser localStorage)
-        <div style="display:flex;gap:8px;margin-top:4px;">
-          <input id="tx-pat" type="password" placeholder="github_pat_..." autocomplete="off" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
-          <button id="tx-clear-pat" type="button" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;">Clear</button>
+
+  <div id="tx-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,.78);z-index:999;padding:16px;overflow:auto;">
+    <div style="max-width:520px;margin:24px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;">Log Activity</h2>
+        <button id="tx-close" type="button" style="background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>
+      </div>
+      <form id="tx-form" style="display:grid;gap:10px;">
+        <label style="font-size:0.85rem;color:var(--muted);">
+          GitHub Fine-Grained PAT (stored in browser localStorage)
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <input id="tx-pat" type="password" placeholder="github_pat_..." autocomplete="off" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+            <button id="tx-clear-pat" type="button" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;">Clear</button>
+          </div>
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label style="font-size:0.85rem;color:var(--muted);">Type
+            <select id="tx-type" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+              <option value="BUY">BUY</option><option value="SELL">SELL</option><option value="DEPOSIT">DEPOSIT</option><option value="WITHDRAW">WITHDRAW</option>
+            </select>
+          </label>
+          <label style="font-size:0.85rem;color:var(--muted);">Account
+            <select id="tx-account" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+              <option value="TFSA">TFSA</option><option value="RRSP">RRSP</option><option value="FHSA">FHSA</option>
+            </select>
+          </label>
         </div>
-      </label>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <label style="font-size:0.85rem;color:var(--muted);">Type
-          <select id="tx-type" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
-            <option value="BUY">BUY</option><option value="SELL">SELL</option><option value="DEPOSIT">DEPOSIT</option><option value="WITHDRAW">WITHDRAW</option>
-          </select>
-        </label>
-        <label style="font-size:0.85rem;color:var(--muted);">Account
-          <select id="tx-account" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
-            <option value="TFSA">TFSA</option><option value="RRSP">RRSP</option><option value="FHSA">FHSA</option>
-          </select>
-        </label>
-      </div>
-      <div id="tx-trade-fields" style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
-        <label style="font-size:0.85rem;color:var(--muted);">Ticker<input id="tx-ticker" type="text" placeholder="XEQT.TO or NVDA" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
-        <label style="font-size:0.85rem;color:var(--muted);">Market<select id="tx-market" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);"><option value="CA">CA</option><option value="US">US</option></select></label>
-      </div>
-      <div id="tx-qty-fields" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
-        <label style="font-size:0.85rem;color:var(--muted);">Shares<input id="tx-shares" type="number" step="any" min="0" placeholder="0" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
-        <label style="font-size:0.85rem;color:var(--muted);">Price (CAD)<input id="tx-price" type="number" step="any" min="0" placeholder="0.00" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
-        <label style="font-size:0.85rem;color:var(--muted);">Fees (CAD)<input id="tx-fees" type="number" step="any" min="0" value="0" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
-      </div>
-      <div id="tx-cash-fields" style="display:none;">
-        <label style="font-size:0.85rem;color:var(--muted);">Amount (CAD)<input id="tx-amount" type="number" step="any" min="0" placeholder="0.00" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <label style="font-size:0.85rem;color:var(--muted);">Date<input id="tx-date" type="date" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
-        <label style="font-size:0.85rem;color:var(--muted);">Note (optional)<input id="tx-note" type="text" placeholder="Contribution / DCA" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
-      </div>
-      <div id="tx-status" style="font-size:0.85rem;color:var(--muted);min-height:18px;"></div>
-      <button id="tx-submit" type="submit" style="padding:10px 14px;border-radius:8px;border:0;background:var(--blue);color:#fff;font-weight:600;cursor:pointer;">Commit to transactions.json</button>
-    </form>
+        <div id="tx-trade-fields" style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+          <label style="font-size:0.85rem;color:var(--muted);">Ticker<input id="tx-ticker" type="text" placeholder="XEQT.TO or NVDA" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
+          <label style="font-size:0.85rem;color:var(--muted);">Market<select id="tx-market" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);"><option value="CA">CA</option><option value="US">US</option></select></label>
+        </div>
+        <div id="tx-qty-fields" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <label style="font-size:0.85rem;color:var(--muted);">Shares<input id="tx-shares" type="number" step="any" min="0" placeholder="0" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
+          <label style="font-size:0.85rem;color:var(--muted);">Price (CAD)<input id="tx-price" type="number" step="any" min="0" placeholder="0.00" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
+          <label style="font-size:0.85rem;color:var(--muted);">Fees (CAD)<input id="tx-fees" type="number" step="any" min="0" value="0" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
+        </div>
+        <div id="tx-cash-fields" style="display:none;">
+          <label style="font-size:0.85rem;color:var(--muted);">Amount (CAD)<input id="tx-amount" type="number" step="any" min="0" placeholder="0.00" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label style="font-size:0.85rem;color:var(--muted);">Date<input id="tx-date" type="date" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
+          <label style="font-size:0.85rem;color:var(--muted);">Note (optional)<input id="tx-note" type="text" placeholder="Contribution / DCA" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" /></label>
+        </div>
+        <div id="tx-status" style="font-size:0.85rem;color:var(--muted);min-height:18px;"></div>
+        <button id="tx-submit" type="submit" style="padding:10px 14px;border-radius:8px;border:0;background:var(--blue);color:#0f172a;font-weight:700;cursor:pointer;">Commit to transactions.json</button>
+      </form>
+    </div>
   </div>
-</div>
-<script>
-(() => {
-  const OWNER = "ksncreationssarnia", REPO = "Stock-Tracking", PATH = "transactions.json";
-  const PAT_KEY = "stock_tracking_pat", PENDING_KEY = "stock_tracking_pending_tx";
-  const modal = document.getElementById("tx-modal"), openBtn = document.getElementById("open-log-activity");
-  const closeBtn = document.getElementById("tx-close"), form = document.getElementById("tx-form");
-  const patInput = document.getElementById("tx-pat"), clearPatBtn = document.getElementById("tx-clear-pat");
-  const typeSelect = document.getElementById("tx-type"), tradeFields = document.getElementById("tx-trade-fields");
-  const qtyFields = document.getElementById("tx-qty-fields"), cashFields = document.getElementById("tx-cash-fields");
-  const dateInput = document.getElementById("tx-date"), statusEl = document.getElementById("tx-status"), submitBtn = document.getElementById("tx-submit");
-  if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
-  const syncTypeFields = () => { const c = typeSelect.value === "DEPOSIT" || typeSelect.value === "WITHDRAW"; tradeFields.style.display = c ? "none" : "grid"; qtyFields.style.display = c ? "none" : "grid"; cashFields.style.display = c ? "block" : "none"; };
-  openBtn?.addEventListener("click", () => { patInput.value = localStorage.getItem(PAT_KEY) || ""; statusEl.textContent = ""; syncTypeFields(); modal.style.display = "block"; });
-  closeBtn?.addEventListener("click", () => { modal.style.display = "none"; });
-  typeSelect?.addEventListener("change", syncTypeFields);
-  clearPatBtn?.addEventListener("click", () => { localStorage.removeItem(PAT_KEY); patInput.value = ""; statusEl.style.color = "var(--muted)"; statusEl.textContent = "Cleared saved PAT from this browser."; });
-  const fromB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
-  const toB64 = (s) => { const u = new TextEncoder().encode(s); let r = ""; for (let i = 0; i < u.length; i++) r += String.fromCharCode(u[i]); return btoa(r); };
-  const fetchLedger = async (t) => { const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=main`, { headers: { Authorization: `Bearer ${t}`, Accept: "application/vnd.github+json" } }); if (!r.ok) throw new Error(`GitHub GET failed (${r.status})`); const j = await r.json(); const l = JSON.parse(fromB64(j.content || "")); return { sha: j.sha, list: Array.isArray(l) ? l : [] }; };
-  const putLedger = (t, sha, l, m) => fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, { method: "PUT", headers: { Authorization: `Bearer ${t}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, body: JSON.stringify({ message: m, content: toB64(JSON.stringify(l, null, 2) + "\n"), sha, branch: "main" }) });
-  form?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const token = patInput.value.trim();
-    if (!token) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Paste your fine-grained PAT first."; return; }
-    localStorage.setItem(PAT_KEY, token);
-    const type = typeSelect.value, account = document.getElementById("tx-account").value, date = dateInput.value || new Date().toISOString().slice(0, 10), note = document.getElementById("tx-note").value.trim();
-    const entry = { id: `tx-${Date.now()}`, date, type, account, ...(note ? { note } : {}) };
-    if (type === "DEPOSIT" || type === "WITHDRAW") {
-      const amount = Number(document.getElementById("tx-amount").value);
-      if (!(amount > 0)) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Enter an amount greater than 0."; return; }
-      entry.amount_cad = Number(amount.toFixed(2));
-    } else {
-      const ticker = document.getElementById("tx-ticker").value.trim().toUpperCase(), market = document.getElementById("tx-market").value, shares = Number(document.getElementById("tx-shares").value), price = Number(document.getElementById("tx-price").value), fees = Number(document.getElementById("tx-fees").value || 0);
-      if (!ticker || !(shares > 0) || !(price > 0)) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Enter ticker, shares, and price."; return; }
-      Object.assign(entry, { ticker, market, shares, price_cad: price, fees_cad: fees });
-    }
-    submitBtn.disabled = true; statusEl.style.color = "var(--muted)"; statusEl.textContent = "Committing to GitHub...";
-    try {
-      let cur = await fetchLedger(token); cur.list.push(entry);
-      const msg = `chore: log ${type.toLowerCase()} ${entry.ticker || account}`;
-      let res = await putLedger(token, cur.sha, cur.list, msg);
-      if (res.status === 409) { cur = await fetchLedger(token); cur.list.push(entry); res = await putLedger(token, cur.sha, cur.list, msg); }
-      if (!res.ok) throw new Error(`GitHub PUT failed (${res.status})`);
-      const pending = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); pending.push(entry); localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
-      statusEl.style.color = "var(--green)"; statusEl.textContent = "Saved! Pending sync until next Actions run.";
-      form.reset(); dateInput.value = new Date().toISOString().slice(0, 10); syncTypeFields();
-    } catch (err) { statusEl.style.color = "var(--red)"; statusEl.textContent = err.message || "Failed to commit."; }
-    finally { submitBtn.disabled = false; }
-  });
-})();
-</script>
-  </body>
+  <script>
+  (() => {
+    const REPO = "Stock-Tracking", PATH = "transactions.json";
+    const PAT_KEY = "stock_tracking_pat", PENDING_KEY = "stock_tracking_pending_tx";
+    const modal = document.getElementById("tx-modal"), openBtn = document.getElementById("open-log-activity");
+    const closeBtn = document.getElementById("tx-close"), form = document.getElementById("tx-form");
+    const patInput = document.getElementById("tx-pat"), clearPatBtn = document.getElementById("tx-clear-pat");
+    const typeSelect = document.getElementById("tx-type"), tradeFields = document.getElementById("tx-trade-fields");
+    const qtyFields = document.getElementById("tx-qty-fields"), cashFields = document.getElementById("tx-cash-fields");
+    const dateInput = document.getElementById("tx-date"), statusEl = document.getElementById("tx-status"), submitBtn = document.getElementById("tx-submit");
+    if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+    const syncTypeFields = () => { const c = typeSelect.value === "DEPOSIT" || typeSelect.value === "WITHDRAW"; tradeFields.style.display = c ? "none" : "grid"; qtyFields.style.display = c ? "none" : "grid"; cashFields.style.display = c ? "block" : "none"; };
+    openBtn?.addEventListener("click", () => { patInput.value = localStorage.getItem(PAT_KEY) || ""; statusEl.textContent = ""; syncTypeFields(); modal.style.display = "block"; });
+    closeBtn?.addEventListener("click", () => { modal.style.display = "none"; });
+    typeSelect?.addEventListener("change", syncTypeFields);
+    clearPatBtn?.addEventListener("click", () => { localStorage.removeItem(PAT_KEY); patInput.value = ""; statusEl.style.color = "var(--muted)"; statusEl.textContent = "Cleared saved PAT from this browser."; });
+    const fromB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
+    const toB64 = (s) => { const u = new TextEncoder().encode(s); let r = ""; for (let i = 0; i < u.length; i++) r += String.fromCharCode(u[i]); return btoa(r); };
+    const fetchLedger = async (t) => { const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=main`, { headers: { Authorization: `Bearer ${t}`, Accept: "application/vnd.github+json" } }); if (!r.ok) throw new Error(`GitHub GET failed (${r.status})`); const j = await r.json(); const l = JSON.parse(fromB64(j.content || "")); return { sha: j.sha, list: Array.isArray(l) ? l : [] }; };
+    const putLedger = (t, sha, l, m) => fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, { method: "PUT", headers: { Authorization: `Bearer ${t}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, body: JSON.stringify({ message: m, content: toB64(JSON.stringify(l, null, 2) + "\n"), sha, branch: "main" }) });
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const token = patInput.value.trim();
+      if (!token) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Paste your fine-grained PAT first."; return; }
+      localStorage.setItem(PAT_KEY, token);
+      const type = typeSelect.value, account = document.getElementById("tx-account").value, date = dateInput.value || new Date().toISOString().slice(0, 10), note = document.getElementById("tx-note").value.trim();
+      const entry = { id: `tx-${Date.now()}`, date, type, account, ...(note ? { note } : {}) };
+      if (type === "DEPOSIT" || type === "WITHDRAW") {
+        const amount = Number(document.getElementById("tx-amount").value);
+        if (!(amount > 0)) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Enter an amount greater than 0."; return; }
+        entry.amount_cad = Number(amount.toFixed(2));
+      } else {
+        const ticker = document.getElementById("tx-ticker").value.trim().toUpperCase(), market = document.getElementById("tx-market").value, shares = Number(document.getElementById("tx-shares").value), price = Number(document.getElementById("tx-price").value), fees = Number(document.getElementById("tx-fees").value || 0);
+        if (!ticker || !(shares > 0) || !(price > 0)) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Enter ticker, shares, and price."; return; }
+        Object.assign(entry, { ticker, market, shares, price_cad: price, fees_cad: fees });
+      }
+      submitBtn.disabled = true; statusEl.style.color = "var(--muted)"; statusEl.textContent = "Committing to GitHub...";
+      try {
+        let cur = await fetchLedger(token); cur.list.push(entry);
+        const msg = `chore: log ${type.toLowerCase()} ${entry.ticker || account}`;
+        let res = await putLedger(token, cur.sha, cur.list, msg);
+        if (res.status === 409) { cur = await fetchLedger(token); cur.list.push(entry); res = await putLedger(token, cur.sha, cur.list, msg); }
+        if (!res.ok) throw new Error(`GitHub PUT failed (${res.status})`);
+        const pending = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); pending.push(entry); localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+        statusEl.style.color = "var(--green)"; statusEl.textContent = "Saved! Pending sync until next Actions run.";
+        form.reset(); dateInput.value = new Date().toISOString().slice(0, 10); syncTypeFields();
+      } catch (err) { statusEl.style.color = "var(--red)"; statusEl.textContent = err.message || "Failed to commit."; }
+      finally { submitBtn.disabled = false; }
+    });
+  })();
+  </script>
+</body>
 </html>
