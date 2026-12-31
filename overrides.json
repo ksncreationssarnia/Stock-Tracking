@@ -1,0 +1,15 @@
+{
+  "usd_cad_fallback": 1.4416,
+  "cash_cad": 35.73,
+  "manual_prices_cad": {
+    "AGRZ": 1.024,
+    "WERX": 0.175,
+    "HHE": 0.03,
+    "DMED": 0.02,
+    "BEP": 53.50
+  },
+  "calendar_notes": {
+    "XEQT": { "frequency": "Quarterly/Periodic", "earnings": "ETF (N/A)" },
+    "XDIV": { "frequency": "Monthly", "earnings": "ETF (N/A)" }
+  }
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TFSA Portfolio Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .btn {
+      background: var(--blue); color: #0f172a; border: none; padding: 8px 14px;
+      border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .value { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: #334155; color: #e2e8f0; }
+    .status { margin-bottom: 16px; padding: 10px 14px; border-radius: 8px; background: #1e293b; border: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>TFSA Portfolio Tracker</h1>
+        <div class="sub" id="updated">Waiting for latest.json...</div>
+      </div>
+      <label class="btn">
+        Load latest.json
+        <input type="file" id="fileInput" accept=".json" />
+      </label>
+    </header>
+
+    <div class="status" id="status">Loading <code>./latest.json</code> automatically...</div>
+
+    <div class="grid">
+      <div class="card"><div class="label">Portfolio Balance</div><div class="value" id="balance">$0.00</div></div>
+      <div class="card"><div class="label">Investments</div><div class="value" id="investments">$0.00</div></div>
+      <div class="card"><div class="label">Cash (CAD)</div><div class="value" id="cash">$0.00</div></div>
+      <div class="card"><div class="label">Total Cost</div><div class="value" id="cost">$0.00</div></div>
+      <div class="card"><div class="label">Unrealized G/L</div><div class="value" id="gl">$0.00</div></div>
+      <div class="card"><div class="label">USD / CAD Rate</div><div class="value" id="fx">0.0000</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Market</th>
+            <th class="num">Shares</th>
+            <th class="num">Cost (CAD)</th>
+            <th class="num">Market Value (CAD)</th>
+            <th class="num">Gain / Loss</th>
+            <th>Price Source</th>
+          </tr>
+        </thead>
+        <tbody id="holdingsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n) => Number(n || 0).toLocaleString("en-CA", { style: "currency", currency: "CAD" });
+
+    function render(data) {
+      document.getElementById("status").style.display = "none";
+      const d = data.as_of_utc ? new Date(data.as_of_utc).toLocaleString() : "Unknown";
+      document.getElementById("updated").textContent = `Last updated: ${d} • ${data.holdings.length} holdings`;
+
+      document.getElementById("balance").textContent = fmt(data.portfolio_balance_cad);
+      document.getElementById("investments").textContent = fmt(data.investments_cad);
+      document.getElementById("cash").textContent = fmt(data.cash_cad);
+      document.getElementById("cost").textContent = fmt(data.total_cost_cad);
+      document.getElementById("fx").textContent = Number(data.usd_cad || 0).toFixed(4);
+
+      const glEl = document.getElementById("gl");
+      const gl = Number(data.unrealized_gl_cad || 0);
+      glEl.textContent = (gl >= 0 ? "+" : "") + fmt(gl);
+      glEl.className = "value " + (gl > 0 ? "pos" : gl < 0 ? "neg" : "");
+
+      const tbody = document.getElementById("holdingsBody");
+      tbody.innerHTML = "";
+      data.holdings.forEach((h) => {
+        const tr = document.createElement("tr");
+        const hgl = Number(h.unrealized_gl_cad || 0);
+        const cls = hgl > 0 ? "pos" : hgl < 0 ? "neg" : "";
+        tr.innerHTML = `
+          <td><strong>${h.ticker}</strong></td>
+          <td><span class="badge">${h.market}</span></td>
+          <td class="num">${h.shares}</td>
+          <td class="num">${fmt(h.cost_cad)}</td>
+          <td class="num">${fmt(h.market_value_cad)}</td>
+          <td class="num ${cls}">${hgl >= 0 ? "+" : ""}${fmt(hgl)}</td>
+          <td><span class="badge">${h.price_source}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    fetch("./latest.json")
+      .then((res) => {
+        if (!res.ok) throw new Error("Not found");
+        return res.json();
+      })
+      .then(render)
+      .catch(() => {
+        document.getElementById("status").innerHTML =
+          "Could not auto-load <code>./latest.json</code> (normal if opened directly as a file). Click <strong>Load latest.json</strong> above or run a local server.";
+      });
+
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => render(JSON.parse(ev.target.result));
+      reader.readAsText(file);
+    });
+  </script>
+</body>
+</html>
