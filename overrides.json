@@ -1,12 +1,19 @@
 {
   "usd_cad_fallback": 1.4416,
   "cash_cad": 35.73,
+  "use_legacy_manual_prices": false,
   "manual_prices_cad": {
     "AGRZ": 1.024,
     "WERX": 0.175,
     "HHE": 0.03,
     "DMED": 0.02,
     "BEP": 53.50
+  },
+  "price_overrides": {},
+  "sector_overrides": {
+    "XEQT.TO": "Broad Equity ETF",
+    "XDIV.TO": "Dividend ETF",
+    "BEP": "Utilities"
   },
   "calendar_notes": {
     "XEQT": { "frequency": "Quarterly/Periodic", "earnings": "ETF (N/A)" },
